@@ -248,7 +248,11 @@ std::vector<Resultado> AnaliseNaoLinearNR::executar(Estrutura& est, ProgressCall
             Eigen::VectorXd Fint = Construtor::montarForcasInternasGlobais(est, uAtual);
             Eigen::VectorXd R = (lambda * FRef) - Fint;
 
-            if (R.norm() < current_tol) break;
+            // CORRECAO: o residuo nos GDLs restritos equivale a reacao de apoio (nao-nulo por
+            // definicao) e nao deve ser comparado a tolerancia absoluta do criterio de parada.
+            Eigen::VectorXd R_check = R;
+            for (int gdl : est.NosFixos) R_check(gdl) = 0.0;
+            if (R_check.norm() < current_tol) break;
 
             Eigen::SparseMatrix<double> KT_sys = KT;
             Eigen::VectorXd R_sys = R;
@@ -358,7 +362,10 @@ std::vector<Resultado> AnaliseNaoLinearCompArco::executar(Estrutura& est, Progre
             Eigen::VectorXd Fint = Construtor::montarForcasInternasGlobais(est, u);
             Eigen::VectorXd R = (lambda * FRef) - Fint;
 
-            if (R.norm() < current_tol) break;
+            // CORRECAO: mesma correcao aplicada ao residuo de convergencia (ver AnaliseNaoLinearNR)
+            Eigen::VectorXd R_check = R;
+            for (int gdl : est.NosFixos) R_check(gdl) = 0.0;
+            if (R_check.norm() < current_tol) break;
 
             KT_sys = KT;
             Eigen::VectorXd R_sys = R;
